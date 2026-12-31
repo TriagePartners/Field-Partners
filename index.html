@@ -4,20 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Become a Field Partner | Triage Partners</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://triage-partners.com; frame-src https://challenges.cloudflare.com; connect-src https://*.logic.azure.com https://*.logic.azure.com:443 https://*.api.powerplatform.com https://*.api.powerplatform.com:443; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Register your company with the Triage Family of Companies supplier database.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   CONFIGURATION — edit these two values before going live
+   CONFIGURATION — edit these values before going live
    ============================================================ */
 </style>
 <script>
-  // Paste your Web3Forms access key here:
-  const WEB3FORMS_ACCESS_KEY = "1008faf0-f62d-47fc-8b4a-1edbe97e2112";
+  // Power Automate address (from the "When an HTTP request is received" step).
+  // Visitors can see this, so the flow itself must check every submission.
+  const FLOW_URL = "https://defaulta9ee694286dc4c81908305b5bce088.bb.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/29/workflows/6011672cad6f4388ad1f105fefb7dc6e/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nnZxpfRNe3ysD9pqJzP9vJKEK_7Byy-jTFhhkDHeEkw";
+  // Cloudflare Turnstile SITE key (public). The SECRET key goes only in Power Automate.
+  // NEVER put a monday.com key or the Turnstile secret in this file.
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAHLLTHuepAY-6oMB";
   // Shown to vendors if a submission fails:
-  const SOURCING_EMAIL = "sourcing@triage-partners.com";
+  const SOURCING_EMAIL = "vendormanagement@triage-partners.com";
 </script>
 <style>
 :root{
@@ -83,7 +89,13 @@ legend{font-weight:500;color:var(--ink);font-size:14px;margin-bottom:8px;padding
 .chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(243,39,53,.3)}
 .states{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
 .states .chip span{width:100%;text-align:center;padding:6px 0;border-radius:6px}
-.states.disabled{opacity:.4;pointer-events:none}
+.states.disabled,.regions.disabled{opacity:.4;pointer-events:none}
+.regions{margin-bottom:12px}
+.region{font:inherit;font-size:13.5px;padding:7px 12px;border:1px solid #CDD1D6;border-radius:999px;background:#fff;color:inherit;cursor:pointer}
+.region[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.region[aria-pressed=mixed]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.region:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(243,39,53,.3)}
+@media (max-width:860px){.side.later .info{display:none}}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .check input{margin-top:4px;accent-color:var(--red);width:16px;height:16px;flex:none}
 .count{float:right;font-weight:400;color:var(--muted);font-size:12px}
@@ -129,7 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
     <img class="logo" src="https://triage-partners.com/wp-content/uploads/2021/12/TriagePartners_Wht@4x-8.png" alt="Triage Partners">
     <div class="eyebrow">Telecom Field Services · Subcontractor Program</div>
     <h1>Become a Triage Field Partner</h1>
-    <p>We’re looking for telecom contractors specializing in fiber and copper installation and repair, drop bury, aerial and underground construction, or OSP and MDU engineering. Tell us about your team, services, and coverage area, and we’ll reach out when an opportunity fits.</p>
+    <p>We’re looking for telecom contractors specializing in fiber and copper installation and repair, drop bury, aerial and underground construction, splicing, MDU installs, or OSP and MDU engineering. Tell us about your team, services, and coverage area, and we’ll reach out when an opportunity fits.</p>
   </div>
 </header>
 
@@ -166,29 +178,33 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
         <p class="sub">Tell us who you are.</p>
         <div class="grid">
           <div class="full fld"><label class="f" for="company_legal_name">Legal company name <span class="req">*</span></label>
-            <input type="text" id="company_legal_name" name="company_legal_name" required autocomplete="organization"><div class="err">Enter your company's legal name.</div></div>
+            <input type="text" id="company_legal_name" name="company_legal_name" required autocomplete="organization" maxlength="200"><div class="err">Enter your company's legal name.</div></div>
           <div class="fld"><label class="f" for="dba_name">DBA / trade name</label>
-            <input type="text" id="dba_name" name="dba_name"></div>
+            <input type="text" id="dba_name" name="dba_name" maxlength="200"></div>
           <div class="fld"><label class="f" for="website">Website</label>
-            <input type="url" id="website" name="website" placeholder="www.example.com"><div class="hint">Optional</div></div>
+            <input type="url" id="website" name="website" placeholder="www.example.com" maxlength="200"><div class="hint">Optional</div></div>
           <div class="full fld"><label class="f" for="hq_street">Headquarters street address <span class="req">*</span></label>
-            <input type="text" id="hq_street" name="hq_street" required autocomplete="street-address"><div class="err">Enter a street address.</div></div>
+            <input type="text" id="hq_street" name="hq_street" required autocomplete="street-address" maxlength="200"><div class="err">Enter a street address.</div></div>
           <div class="fld"><label class="f" for="hq_city">City <span class="req">*</span></label>
-            <input type="text" id="hq_city" name="hq_city" required autocomplete="address-level2"><div class="err">Enter a city.</div></div>
+            <input type="text" id="hq_city" name="hq_city" required autocomplete="address-level2" maxlength="200"><div class="err">Enter a city.</div></div>
           <div class="fld"><label class="f" for="hq_state">State / province <span class="req">*</span></label>
-            <input type="text" id="hq_state" name="hq_state" required autocomplete="address-level1"><div class="err">Enter a state or province.</div></div>
+            <input type="text" id="hq_state" name="hq_state" required autocomplete="address-level1" maxlength="200"><div class="err">Enter a state or province.</div></div>
           <div class="fld"><label class="f" for="hq_postal">ZIP / postal code</label>
-            <input type="text" id="hq_postal" name="hq_postal" autocomplete="postal-code"></div>
+            <input type="text" id="hq_postal" name="hq_postal" autocomplete="postal-code" maxlength="200"></div>
           <div class="fld"><label class="f" for="hq_country">Country <span class="req">*</span></label>
             <select id="hq_country" name="hq_country" required>
               <option value="United States" selected>United States</option><option>Canada</option><option>Mexico</option><option>Other</option>
             </select></div>
           <div class="fld"><label class="f" for="year_founded">Year founded</label>
-            <input type="number" id="year_founded" name="year_founded" min="1800" max="2100" inputmode="numeric"></div>
+            <input type="number" id="year_founded" name="year_founded" min="1900" inputmode="numeric"><div class="err">Enter a 4-digit year, or leave it blank.</div></div>
           <div class="fld"><label class="f" for="employee_count">Number of employees <span class="req">*</span></label>
             <select id="employee_count" name="employee_count" required>
-              <option value="">Select…</option><option>1–10</option><option>11–50</option><option>51–200</option><option>201–500</option><option>501–1,000</option><option>1,000+</option>
+              <option value="">Select…</option><option value="1-10">1–10</option><option value="11-25">11–25</option><option value="26-50">26–50</option><option value="51-100">51–100</option><option value="100+">100+</option>
             </select><div class="err">Select a range.</div></div>
+          <div class="fld"><label class="f" for="tech_count">Number of field techs <span class="req">*</span></label>
+            <select id="tech_count" name="tech_count" required>
+              <option value="">Select…</option><option value="0-5">0–5</option><option value="6-15">6–15</option><option value="16-29">16–29</option><option value="30+">30+</option>
+            </select><div class="hint">Techs available for field work, including subs</div><div class="err">Select a range.</div></div>
         </div>
       </section>
 
@@ -198,22 +214,22 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
         <p class="sub">Who should our sourcing team reach out to?</p>
         <div class="grid">
           <div class="fld"><label class="f" for="contact_first">First name <span class="req">*</span></label>
-            <input type="text" id="contact_first" name="contact_first" required autocomplete="given-name"><div class="err">Enter a first name.</div></div>
+            <input type="text" id="contact_first" name="contact_first" required autocomplete="given-name" maxlength="200"><div class="err">Enter a first name.</div></div>
           <div class="fld"><label class="f" for="contact_last">Last name <span class="req">*</span></label>
-            <input type="text" id="contact_last" name="contact_last" required autocomplete="family-name"><div class="err">Enter a last name.</div></div>
+            <input type="text" id="contact_last" name="contact_last" required autocomplete="family-name" maxlength="200"><div class="err">Enter a last name.</div></div>
           <div class="full fld"><label class="f" for="contact_title">Job title</label>
-            <input type="text" id="contact_title" name="contact_title" autocomplete="organization-title"></div>
+            <input type="text" id="contact_title" name="contact_title" autocomplete="organization-title" maxlength="200"></div>
           <div class="fld"><label class="f" for="contact_email">Business email <span class="req">*</span></label>
-            <input type="email" id="contact_email" name="contact_email" required autocomplete="email"><div class="err">Enter a valid email address.</div></div>
+            <input type="email" id="contact_email" name="contact_email" required autocomplete="email" maxlength="200"><div class="err">Enter a valid email address.</div></div>
           <div class="fld"><label class="f" for="contact_phone">Phone <span class="req">*</span></label>
-            <input type="tel" id="contact_phone" name="contact_phone" required autocomplete="tel"><div class="err">Enter a phone number.</div></div>
+            <input type="tel" id="contact_phone" name="contact_phone" required autocomplete="tel" maxlength="200"><div class="err">Enter a phone number.</div></div>
         </div>
       </section>
 
       <!-- STEP 3 -->
       <section class="section" data-step="3">
         <h2>Services</h2>
-        <p class="sub">Tell us what work your crews perform.</p>
+        <p class="sub">Tell us what work your crews perform. Please don't include tax IDs, Social Security numbers or bank details anywhere on this form.</p>
         <div class="grid">
           <fieldset class="full fld" data-group="categories" data-min="1">
             <legend>Which services do you provide? <span class="req">*</span> <span class="hint" style="display:inline">(select all that apply)</span></legend>
@@ -224,13 +240,15 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
             <textarea id="key_equipment" name="key_equipment" maxlength="1000" style="min-height:80px" placeholder="For example: 20x32 drill, 1250 quad plow, AT37G bucket truck, splicing trailer."></textarea></div>
           <div class="full fld"><label class="f" for="capabilities_summary">What sets your team apart? <span class="hint" style="display:inline">(optional)</span> <span class="count" id="capCount">0 / 1000</span></label>
             <textarea id="capabilities_summary" name="capabilities_summary" maxlength="1000" placeholder="For example: crew count, certifications, the types of projects you do best, and the carriers or contractors you've worked for."></textarea></div>
-          <div class="fld"><label class="f" for="self_perform">Who performs the work?</label>
-            <select id="self_perform" name="self_perform">
+          <div class="fld"><label class="f" for="self_perform">Who performs the work? <span class="req">*</span></label>
+            <select id="self_perform" name="self_perform" required>
               <option value="">Select…</option><option>Our own W2 employees</option><option>Subcontractors (1099)</option><option>Both</option>
-            </select></div>
+            </select><div class="err">Select one.</div></div>
           <fieldset class="full fld" data-group="service_states" id="statesField">
-            <legend>Where can you provide products or services? <span class="req">*</span></legend>
+            <legend>Where can you work? <span class="req">*</span></legend>
             <label class="check" style="margin-bottom:10px"><input type="checkbox" id="nationwide" name="service_area_nationwide" value="Yes"> <span><strong>Nationwide</strong> (all U.S. states)</span></label>
+            <div class="hint" style="margin-bottom:6px">Tap a region to select all of its states, then add or remove single states below.</div>
+            <div class="chips regions" id="regionChips"></div>
             <div class="states chips" id="stateChips"></div>
             <div class="err">Select "Nationwide" or at least one state.</div>
           </fieldset>
@@ -248,7 +266,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
               <option value="">Select…</option><option>Triage employee</option><option>Existing supplier</option><option>Triage website</option><option>LinkedIn</option><option>Industry event</option><option>Search engine</option><option>Other</option>
             </select></div>
           <div class="fld"><label class="f" for="referral_name">Referred by (if applicable)</label>
-            <input type="text" id="referral_name" name="referral_name"></div>
+            <input type="text" id="referral_name" name="referral_name" maxlength="200"></div>
           <div class="full fld" data-group="consent" data-min="1" style="margin-top:6px">
             <label class="check"><input type="checkbox" name="consent" value="Yes" id="consent">
               <span>I confirm the information provided is accurate, and I agree that Triage may store it in its internal supplier database and contact me about sourcing opportunities. <span class="req">*</span></span></label>
@@ -262,7 +280,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
         <h2>Review &amp; submit</h2>
         <p class="sub">Check your details. You can go back to edit anything.</p>
         <dl id="reviewList"></dl>
-        <div class="alert" id="submitError"></div>
+        <div id="turnstileBox" style="margin-top:18px"></div>
+        <div class="alert" id="submitError" role="alert"></div>
       </section>
 
       <!-- DONE -->
@@ -281,29 +300,62 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
   </form>
 </main>
 
-<footer>© <span id="yr"></span> Triage Partners, LLC · 205 S Hoover Blvd, Suite 401, Tampa, FL 33609</footer>
+<footer>© <span id="yr"></span> Triage Partners, LLC · 205 S Hoover Blvd, Suite 305, Tampa, FL 33609</footer>
 
 <script>
 (function(){
   const CATEGORIES = [
-    "Fiber install & repair","Copper install & repair",
-    "Drop bury","Aerial construction","Underground construction","Directional boring","Plowing",
+    "Fiber install & repair","Copper install & repair","MDU installs","Fiber splicing",
+    "Aerial drops","Drop bury","Aerial construction","Underground construction","Directional boring","Plowing",
     "OSP & MDU engineering"
   ];
+  // Form wording -> label on the monday.com board. Keep these matched to the board.
+  const WORK_TYPE = {"Fiber install & repair":"I&R","Copper install & repair":"Copper I&R","MDU installs":"MDU","Fiber splicing":"Splicing",
+    "Aerial drops":"Aerial Drop","Drop bury":"Drop Bury","Aerial construction":"Construction - Aerial","Underground construction":"Construction - Underground",
+    "Directional boring":"Directional Boring","Plowing":"Plowing","OSP & MDU engineering":"Engineering"};
+  const COVERAGE = {ins_general_liability:"General Liability",ins_auto:"Auto",ins_workers_comp:"Workers Comp",ins_umbrella:"Umbrella",
+    ins_professional:"Professional (E&O)",ins_pollution:"Pollution"};
+  const WORKFORCE = {"Our own W2 employees":"W-2","Subcontractors (1099)":"1099","Both":"Both"};
   const INSURANCE = [
     {key:"ins_general_liability", title:"Commercial General Liability", limits:"Covers bodily injury and property damage from your work."},
     {key:"ins_auto", title:"Commercial Auto Liability", limits:"Covers owned, non-owned and hired vehicles used for the work."},
     {key:"ins_workers_comp", title:"Workers' Compensation / Employer's Liability", limits:"Covers your employees if they're injured on the job."},
     {key:"ins_umbrella", title:"Umbrella / Excess Liability", limits:"Extra coverage on top of your general liability, auto and employer's liability policies."},
-    {key:"ins_professional", title:"Professional Liability (Errors & Omissions)", limits:"Typically for engineering and design work."}
+    {key:"ins_professional", title:"Professional Liability (Errors & Omissions)", limits:"Typically for engineering and design work."},
+    {key:"ins_pollution", title:"Pollution Liability", limits:"Typically for drop bury, plowing, boring and other underground work."}
   ];
 
   const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+
+  // Region buttons. Every state is in exactly one region; names match the board's Region column.
+  const REGIONS = {
+    "Northeast":["CT","ME","MA","NH","NJ","NY","PA","RI","VT"],
+    "Mid-Atlantic":["DE","DC","MD","VA","WV"],
+    "Southeast":["AL","AR","FL","GA","KY","LA","MS","NC","SC","TN"],
+    "Midwest":["IL","IN","IA","KS","MI","MN","MO","NE","ND","OH","SD","WI"],
+    "Southwest":["AZ","NM","OK","TX"],
+    "West":["AK","CA","CO","HI","ID","MT","NV","OR","UT","WA","WY"]
+  };
 
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const chip = (name,v,label) => `<label class="chip"><input type="checkbox" name="${name}" value="${v}"><span>${label||v}</span></label>`;
   $("#categoryChips").innerHTML = CATEGORIES.map(c=>chip("categories",c)).join("");
   $("#stateChips").innerHTML = STATES.map(s=>chip("service_states",s)).join("");
+  $("#regionChips").innerHTML = Object.keys(REGIONS).map(n=>`<button type="button" class="region" data-region="${n}" aria-pressed="false">${n}</button>`).join("");
+  const stateBox = s => $(`input[name=service_states][value=${s}]`);
+  function syncRegions(){
+    $$(".region").forEach(b=>{
+      const list = REGIONS[b.dataset.region], n = list.filter(s=>stateBox(s).checked).length;
+      b.setAttribute("aria-pressed", n===0 ? "false" : n===list.length ? "true" : "mixed");
+    });
+  }
+  $("#regionChips").addEventListener("click", e=>{
+    const b = e.target.closest(".region"); if (!b) return;
+    const on = b.getAttribute("aria-pressed")!=="true";
+    REGIONS[b.dataset.region].forEach(s=>stateBox(s).checked = on);
+    syncRegions();
+    const f = $("#statesField"); if (f.classList.contains("invalid")) validateField(f);
+  });
   $("#insuranceList").innerHTML = `<div class="legendish">Which of these coverages do you carry today? <span class="hint" style="display:inline">(select all that apply)</span></div>` +
     INSURANCE.map(i=>`
     <label class="ins">
@@ -317,7 +369,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
 
   // dynamic bits
   form.addEventListener("change", e=>{
-    if (e.target.id==="nationwide") $("#stateChips").classList.toggle("disabled", e.target.checked);
+    if (e.target.id==="nationwide"){ const on = e.target.checked;
+      ["#stateChips","#regionChips"].forEach(q=>{ $(q).classList.toggle("disabled", on); $(q).querySelectorAll("input,button").forEach(x=>x.disabled = on); }); }
+    if (e.target.name==="service_states") syncRegions();
     const f = e.target.closest(".fld"); if (f && f.classList.contains("invalid")) validateField(f);
   });
   form.addEventListener("input", e=>{
@@ -343,6 +397,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
         if (ok && el.type==="tel") ok = v.replace(/\D/g,"").length>=7;
       }
     }
+    const yr = f.querySelector("#year_founded");
+    if (yr) ok = !yr.validity.badInput && (yr.value==="" || (/^\d{4}$/.test(yr.value) && +yr.value>=1900 && +yr.value<=new Date().getFullYear()));
     f.classList.toggle("invalid", !ok);
     return ok;
   }
@@ -371,11 +427,11 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
     return out;
   }
 
-  const LABELS = {company_legal_name:"Company",dba_name:"DBA",website:"Website",hq_city:"City",hq_state:"State",hq_country:"Country",
-    employee_count:"Employees",contact_first:"Contact first name",contact_last:"Contact last name",contact_title:"Title",
+  const LABELS = {company_legal_name:"Company",dba_name:"DBA",website:"Website",hq_street:"Street address",hq_city:"City",hq_state:"State",hq_postal:"ZIP",hq_country:"Country",year_founded:"Year founded",
+    employee_count:"Employees",tech_count:"Field techs",contact_first:"Contact first name",contact_last:"Contact last name",contact_title:"Title",
     contact_email:"Email",contact_phone:"Phone",categories:"Services",
     key_equipment:"Key equipment",capabilities_summary:"What sets you apart",self_perform:"Who performs the work",service_states:"Service area",
-    ins_general_liability:"General liability",ins_auto:"Auto liability",ins_workers_comp:"Workers' comp",ins_umbrella:"Umbrella / excess",ins_professional:"Professional (E&O)"};
+    ins_general_liability:"General liability",ins_auto:"Auto liability",ins_workers_comp:"Workers' comp",ins_umbrella:"Umbrella / excess",ins_professional:"Professional (E&O)",ins_pollution:"Pollution liability",referral_source:"Heard about us",referral_name:"Referred by"};
   function buildReview(){
     const d = collect();
     $("#reviewList").innerHTML = Object.keys(LABELS).filter(k=>d[k]).map(k=>`<dt>${LABELS[k]}</dt><dd></dd>`).join("");
@@ -384,12 +440,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
 
   function show(n){
     step = n;
+    $(".side").classList.toggle("later", n>1);
     $$(".section").forEach(s=>s.classList.toggle("active", +s.dataset.step===n));
     $$("#stepList li").forEach((li,i)=>{ li.classList.toggle("active", i+1===n); li.classList.toggle("done", i+1<n); });
     $("#backBtn").style.visibility = (n>1 && n<=LAST) ? "visible" : "hidden";
     $("#nextBtn").textContent = n===LAST ? "Submit registration" : "Continue";
     $("#nav").style.display = n>LAST ? "none" : "";
-    if (n===LAST) buildReview();
+    if (n===LAST){ buildReview(); showCaptcha(); }
     window.scrollTo({top: document.querySelector(".wrap").offsetTop-20, behavior:"smooth"});
   }
 
@@ -399,32 +456,53 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
     await submit();
   });
 
+  const isSet = v => v && !v.startsWith("PASTE_");
+  let captchaId = null, captchaToken = "";
+  function showCaptcha(){
+    if (!isSet(TURNSTILE_SITE_KEY) || captchaId!==null) return;
+    if (!window.turnstile){ setTimeout(showCaptcha, 300); return; }
+    captchaId = turnstile.render("#turnstileBox", {sitekey: TURNSTILE_SITE_KEY, action: "vendor-application",
+      callback: t => captchaToken = t, "expired-callback": () => captchaToken = "", "error-callback": () => captchaToken = ""});
+  }
+  // Exactly what is sent to Power Automate. Lists use the board's own labels.
+  function buildPayload(){
+    const d = collect(), picked = n => $$(`input[name=${n}]:checked`).map(e=>e.value);
+    return {
+      application_id: "TSP-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + crypto.randomUUID().slice(0,8).toUpperCase(),
+      company: d.company_legal_name, dba: d.dba_name, website: d.website,
+      address: [d.hq_street, d.hq_city, [d.hq_state,d.hq_postal].filter(Boolean).join(" "), d.hq_country].filter(Boolean).join(", "),
+      year_founded: d.year_founded, employees: d.employee_count, techs: d.tech_count,
+      contact_name: (d.contact_first+" "+d.contact_last).trim(), contact_title: d.contact_title,
+      email: d.contact_email.toLowerCase(), phone: d.contact_phone,
+      work_types: picked("categories").map(c=>WORK_TYPE[c]),
+      // Nationwide also sends every state and region, so filtering the board by one state still finds them
+      service_states: $("#nationwide").checked ? ["Nationwide", ...STATES] : picked("service_states"),
+      regions: Object.keys(REGIONS).filter(n => $("#nationwide").checked || REGIONS[n].some(s=>stateBox(s).checked)),
+      equipment: d.key_equipment, about: d.capabilities_summary, workforce: WORKFORCE[d.self_perform] || "",
+      coverage: Object.keys(COVERAGE).filter(k=>d[k]==="Yes").map(k=>COVERAGE[k]),
+      heard_about: d.referral_source, referred_by: d.referral_name, consent: d.consent==="Yes",
+      captcha_token: captchaToken
+    };
+  }
+
   async function submit(){
     const btn = $("#nextBtn"), alertBox = $("#submitError");
     alertBox.classList.remove("show");
     if (form.hp_field.value){ show(6); return; } // bot: pretend success
-    const data = collect();
-    data.submission_id = "TSP-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.random().toString(36).slice(2,7).toUpperCase();
-    data.submitted_at = new Date().toISOString();
-    data.source_page = location.href;
+    if (isSet(TURNSTILE_SITE_KEY) && !captchaToken){
+      alertBox.textContent = "Please finish the security check above, then submit again."; alertBox.classList.add("show"); return;
+    }
+    const data = buildPayload();
     btn.disabled = true; btn.textContent = "Submitting…";
     try{
-      if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY.startsWith("PASTE_")) throw new Error("Form not configured");
-      const body = Object.assign({
-        access_key: WEB3FORMS_ACCESS_KEY,
-        subject: "New Field Partner Registration: " + data.company_legal_name,
-        from_name: "Triage Field Partner Registration",
-        replyto: data.contact_email
-      }, data);
-      // Machine-readable copy for the Power Automate flow (UTF-8 JSON, base64-encoded between markers)
-      body.tp_data = "TPDATA[" + btoa(unescape(encodeURIComponent(JSON.stringify(data)))) + "]TPDATA";
-      const res = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify(body)});
-      const out = await res.json().catch(()=>({}));
-      if (!res.ok || out.success === false) throw new Error(out.message || ("HTTP "+res.status));
-      $("#refId").textContent = "Reference: " + data.submission_id;
+      if (!isSet(FLOW_URL) || !isSet(TURNSTILE_SITE_KEY)) throw new Error("Form not configured");
+      const res = await fetch(FLOW_URL, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"omit", body: JSON.stringify(data)});
+      if (!res.ok) throw new Error("HTTP "+res.status);
+      $("#refId").textContent = "Reference: " + data.application_id;
       show(6);
     }catch(err){
       console.error(err);
+      captchaToken = ""; if (captchaId!==null) turnstile.reset(captchaId); // each check works once
       alertBox.innerHTML = "";
       alertBox.append("We couldn't submit your registration just now. Please try again in a few minutes, or email ");
       const a = document.createElement("a"); a.href="mailto:"+SOURCING_EMAIL; a.textContent=SOURCING_EMAIL; alertBox.append(a, ".");
@@ -434,5 +512,6 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 20px 40px
   }
 })();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </body>
 </html>
